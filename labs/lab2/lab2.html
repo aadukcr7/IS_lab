@@ -3,37 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7fb">
-  <title>Lab 2 · Rail Fence Cipher</title>
+  <title>Lab 2: Rail Fence Cipher</title>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="../../index.html" aria-label="Cryptography Lab Reports home">
-      <span class="brand-mark" aria-hidden="true">⌘</span>
-      <span>Crypto<span class="brand-accent">Lab</span></span>
-    </a>
-    <span class="header-note">LAB REPORT 02 / 02</span>
-  </header>
-
   <main class="page-shell lab-page">
     <a class="back-link" href="../../index.html"><span aria-hidden="true">←</span> Back to Home</a>
     <section class="lab-intro">
-      <p class="eyebrow">Lab 02 · Transposition cipher</p>
+      <p class="eyebrow">Laboratory Exercise 2</p>
       <h1>Rail Fence Cipher</h1>
-      <p>Write the message in a two-rail zig-zag, then read across the rows to encrypt. Decryption interleaves the two halves to restore the message.</p>
+      <p>This exercise demonstrates a two-rail transposition cipher. Characters are written across alternating rows for encryption and interleaved to recover the original message.</p>
     </section>
 
     <div class="workspace">
       <section class="panel" aria-labelledby="controls-title">
         <div class="panel-heading">
           <span class="step-badge">01</span>
-          <h2 id="controls-title">Cipher controls</h2>
+          <h2 id="controls-title">Input</h2>
         </div>
         <label class="field">
-          <span class="field-label">Message</span>
-          <input id="message" type="text" autocomplete="off" placeholder="Type a message">
-          <span class="field-hint">Spaces and punctuation are kept as entered.</span>
+          <span class="field-label">Plaintext or ciphertext</span>
+          <input id="message" type="text" autocomplete="off" placeholder="Enter text">
+          <span class="field-hint">Spaces and punctuation are retained.</span>
         </label>
         <div class="button-row">
           <button class="button button-primary" id="encrypt" type="button">Encrypt</button>
@@ -44,19 +35,19 @@
       <section class="panel" aria-labelledby="results-title" aria-live="polite">
         <div class="panel-heading">
           <span class="step-badge">02</span>
-          <h2 id="results-title">Rail arrangement</h2>
+          <h2 id="results-title">Results</h2>
         </div>
         <div class="results">
           <div class="result-block">
-            <p class="result-label">Two-rail zig-zag</p>
+            <p class="result-label">Two-rail arrangement</p>
             <div class="rail-grid" id="rail-grid">
-              <span class="rail-label">Row 1</span><div class="rail-cells"><span class="empty-state">Run the cipher to arrange characters on the rails.</span></div>
+              <span class="rail-label">Row 1</span><div class="rail-cells"><span class="empty-state">The character arrangement will appear here.</span></div>
               <span class="rail-label">Row 2</span><div class="rail-cells"></div>
             </div>
             <p class="notice">Even positions travel on Row 1; odd positions travel on Row 2.</p>
           </div>
           <div class="result-block">
-            <p class="result-label" id="output-label">Final output</p>
+            <p class="result-label" id="output-label">Output</p>
             <pre class="mono-output final-output" id="output">—</pre>
           </div>
         </div>
