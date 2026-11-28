@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Lab 2 · Rail Fence Cipher</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../../index.html" aria-label="Cryptography Lab Reports home">
+      <span class="brand-mark" aria-hidden="true">⌘</span>
+      <span>Crypto<span class="brand-accent">Lab</span></span>
+    </a>
+    <span class="header-note">LAB REPORT 02 / 02</span>
+  </header>
+
+  <main class="page-shell lab-page">
+    <a class="back-link" href="../../index.html"><span aria-hidden="true">←</span> Back to Home</a>
+    <section class="lab-intro">
+      <p class="eyebrow">Lab 02 · Transposition cipher</p>
+      <h1>Rail Fence Cipher</h1>
+      <p>Write the message in a two-rail zig-zag, then read across the rows to encrypt. Decryption interleaves the two halves to restore the message.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <span class="step-badge">01</span>
+          <h2 id="controls-title">Cipher controls</h2>
+        </div>
+        <label class="field">
+          <span class="field-label">Message</span>
+          <input id="message" type="text" autocomplete="off" placeholder="Type a message">
+          <span class="field-hint">Spaces and punctuation are kept as entered.</span>
+        </label>
+        <div class="button-row">
+          <button class="button button-primary" id="encrypt" type="button">Encrypt</button>
+          <button class="button button-secondary" id="decrypt" type="button">Decrypt</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="results-title" aria-live="polite">
+        <div class="panel-heading">
+          <span class="step-badge">02</span>
+          <h2 id="results-title">Rail arrangement</h2>
+        </div>
+        <div class="results">
+          <div class="result-block">
+            <p class="result-label">Two-rail zig-zag</p>
+            <div class="rail-grid" id="rail-grid">
+              <span class="rail-label">Row 1</span><div class="rail-cells"><span class="empty-state">Run the cipher to arrange characters on the rails.</span></div>
+              <span class="rail-label">Row 2</span><div class="rail-cells"></div>
+            </div>
+            <p class="notice">Even positions travel on Row 1; odd positions travel on Row 2.</p>
+          </div>
+          <div class="result-block">
+            <p class="result-label" id="output-label">Final output</p>
+            <pre class="mono-output final-output" id="output">—</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const messageInput = document.getElementById("message");
+    const railGrid = document.getElementById("rail-grid");
+    const cipherOutput = document.getElementById("output");
+    const outputLabel = document.getElementById("output-label");
+
+    function renderRails(message) {
+      const top = [];
+      const bottom = [];
+      for (let index = 0; index < message.length; index += 1) {
+        const character = escapeHtml(message.charAt(index));
+        if (index % 2 === 0) {
+          top.push('<span class="rail-cell top">' + (character === " " ? "&nbsp;" : character) + "</span>");
+          bottom.push('<span class="rail-cell empty"></span>');
+        } else {
+          top.push('<span class="rail-cell empty"></span>');
+          bottom.push('<span class="rail-cell bottom">' + (character === " " ? "&nbsp;" : character) + "</span>");
+        }
+      }
+      const fallback = '<span class="empty-state">No characters to arrange.</span>';
+      railGrid.innerHTML =
+        '<span class="rail-label">Row 1</span><div class="rail-cells">' + (top.join("") || fallback) + "</div>" +
+        '<span class="rail-label">Row 2</span><div class="rail-cells">' + (bottom.join("") || fallback) + "</div>";
+    }
+
+    function encrypt(message) {
+      let firstRail = "";
+      let secondRail = "";
+      for (let index = 0; index < message.length; index += 1) {
+        if (index % 2 === 0) firstRail += message.charAt(index);
+        else secondRail += message.charAt(index);
+      }
+      return firstRail + secondRail;
+    }
+
+    function decrypt(ciphertext) {
+      const firstRailLength = Math.ceil(ciphertext.length / 2);
+      const firstRail = ciphertext.slice(0, firstRailLength);
+      const secondRail = ciphertext.slice(firstRailLength);
+      let plaintext = "";
+      for (let index = 0; index < firstRail.length; index += 1) {
+        plaintext += firstRail.charAt(index);
+        if (index < secondRail.length) plaintext += secondRail.charAt(index);
+      }
+      return plaintext;
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, function (character) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+      });
+    }
+
+    function runCipher(event) {
+      const isDecrypt = event.currentTarget.id === "decrypt";
+      const input = messageInput.value;
+      const result = isDecrypt ? decrypt(input) : encrypt(input);
+      renderRails(isDecrypt ? result : input);
+      cipherOutput.textContent = result || "(empty)";
+      outputLabel.textContent = isDecrypt ? "Decrypted output" : "Encrypted output";
+    }
+
+    document.getElementById("encrypt").addEventListener("click", runCipher);
+    document.getElementById("decrypt").addEventListener("click", runCipher);
+    messageInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") runCipher({ currentTarget: document.getElementById("encrypt") });
+    });
+  </script>
+</body>
+</html>

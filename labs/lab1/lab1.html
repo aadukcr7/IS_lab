@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Lab 1 · Bitwise Caesar Cipher</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../../index.html" aria-label="Cryptography Lab Reports home">
+      <span class="brand-mark" aria-hidden="true">⌘</span>
+      <span>Crypto<span class="brand-accent">Lab</span></span>
+    </a>
+    <span class="header-note">LAB REPORT 01 / 02</span>
+  </header>
+
+  <main class="page-shell lab-page">
+    <a class="back-link" href="../../index.html"><span aria-hidden="true">←</span> Back to Home</a>
+    <section class="lab-intro">
+      <p class="eyebrow">Lab 01 · Bitwise transform</p>
+      <h1>Bitwise Caesar Cipher</h1>
+      <p>Apply XOR to each character's ASCII code with an integer key. XOR is its own inverse, so the same key encrypts and decrypts.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <span class="step-badge">01</span>
+          <h2 id="controls-title">Cipher controls</h2>
+        </div>
+        <label class="field">
+          <span class="field-label">Message</span>
+          <input id="message" type="text" autocomplete="off" placeholder="Type a message">
+          <span class="field-hint">Whitespace is removed before processing.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Integer key</span>
+          <input id="key" type="number" step="1" value="3">
+          <span class="field-hint">Use the same key to reverse the operation.</span>
+        </label>
+        <div class="button-row">
+          <button class="button button-primary" id="encrypt" type="button">Encrypt</button>
+          <button class="button button-secondary" id="decrypt" type="button">Decrypt</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="results-title" aria-live="polite">
+        <div class="panel-heading">
+          <span class="step-badge">02</span>
+          <h2 id="results-title">Step-by-step result</h2>
+        </div>
+        <div class="results">
+          <div class="result-block">
+            <p class="result-label">Sanitized input</p>
+            <pre class="mono-output" id="sanitized">Your whitespace-free input will appear here.</pre>
+          </div>
+          <div class="result-block">
+            <p class="result-label">ASCII transformation</p>
+            <div class="table-wrap">
+              <table class="ascii-table">
+                <thead><tr><th>Char</th><th>Original</th><th>After XOR</th><th>Result</th></tr></thead>
+                <tbody id="ascii-rows"><tr><td colspan="4" class="empty-state">Run the cipher to see each character's values.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="result-block">
+            <p class="result-label" id="output-label">Final output</p>
+            <pre class="mono-output final-output" id="output">—</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const messageInput = document.getElementById("message");
+    const keyInput = document.getElementById("key");
+    const sanitizedOutput = document.getElementById("sanitized");
+    const rowsOutput = document.getElementById("ascii-rows");
+    const cipherOutput = document.getElementById("output");
+    const outputLabel = document.getElementById("output-label");
+
+    function runCipher(mode) {
+      const key = Number(keyInput.value);
+      if (keyInput.value.trim() === "" || !Number.isSafeInteger(key)) {
+        keyInput.setCustomValidity("Enter a whole-number key.");
+        keyInput.reportValidity();
+        keyInput.setCustomValidity("");
+        keyInput.focus();
+        return;
+      }
+
+      const sanitized = messageInput.value.replace(/\s/g, "");
+      const outputChars = [];
+      const rows = [];
+      sanitizedOutput.textContent = sanitized || "(empty)";
+      for (let index = 0; index < sanitized.length; index += 1) {
+        const character = sanitized.charAt(index);
+        const originalCode = sanitized.charCodeAt(index);
+        const transformedCode = originalCode ^ key;
+        const transformedCharacter = String.fromCharCode(transformedCode);
+        outputChars.push(transformedCharacter);
+        rows.push(
+          "<tr><td>" + escapeHtml(character) + "</td><td>" + originalCode +
+          "</td><td>" + transformedCode + "</td><td>" + escapeHtml(transformedCharacter) + "</td></tr>"
+        );
+      }
+      rowsOutput.innerHTML = rows.length
+        ? rows.join("")
+        : '<tr><td colspan="4" class="empty-state">No characters to transform.</td></tr>';
+      cipherOutput.textContent = outputChars.join("") || "(empty)";
+      outputLabel.textContent = mode === "decrypt" ? "Decrypted output" : "Encrypted output";
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, function (character) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+      });
+    }
+
+    document.getElementById("encrypt").addEventListener("click", function () { runCipher("encrypt"); });
+    document.getElementById("decrypt").addEventListener("click", function () { runCipher("decrypt"); });
+    keyInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") runCipher("encrypt");
+    });
+    messageInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") runCipher("encrypt");
+    });
+  </script>
+</body>
+</html>
