@@ -383,6 +383,7 @@ input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accen
 .rail-cell.empty { border-color: transparent; background: transparent; }
 .rail-cell.top { background: #f2f5f7; }
 .rail-cell.bottom { background: #f2f5f7; }
+.rail-cell.rail-index { border-color: transparent; color: var(--muted); font-size: 10px; }
 .notice { margin: 10px 0 0; color: var(--muted); font-size: 11px; }
 
 @media (max-width: 680px) {

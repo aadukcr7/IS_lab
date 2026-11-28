@@ -18,11 +18,11 @@
     <section class="report-notes" aria-label="Lab report">
       <article class="report-note">
         <h2>Objective</h2>
-        <p>To implement the Caesar Cipher using ASCII values. The program accepts plaintext, removes whitespace, converts each character to its ASCII value, applies a shift key, and displays the encryption or decryption steps.</p>
+        <p>To implement Caesar Cipher encryption and decryption using ASCII character values. The program removes whitespace, applies a user-supplied key to each character, and displays the input value, shifted value, and resulting character for every step.</p>
       </article>
       <article class="report-note">
         <h2>Theory</h2>
-        <p>The Caesar Cipher is a substitution cipher in which each character is shifted by a fixed number of positions. This implementation operates on ASCII values and supports printable ASCII input.</p>
+        <p>The Caesar Cipher is a substitution cipher that shifts each character by a fixed amount. In this implementation, characters are represented by ASCII values from 0 to 127. Modulo 128 wraps values that pass the end of the range back to its beginning.</p>
         <p><strong>Encryption:</strong> Encrypted ASCII = (Original ASCII + Key) mod 128</p>
         <p><strong>Decryption:</strong> Decrypted ASCII = (Encrypted ASCII - Key + 128) mod 128</p>
       </article>

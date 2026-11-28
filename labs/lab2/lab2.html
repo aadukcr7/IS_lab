@@ -18,12 +18,12 @@
     <section class="report-notes" aria-label="Lab report">
       <article class="report-note">
         <h2>Objective</h2>
-        <p>To implement the Rail Fence Cipher using two rows. The program removes whitespace from the plaintext, displays the ASCII value of each character for reference, and encrypts the message using a zigzag arrangement. The steps and rail pattern are displayed with the result.</p>
+        <p>To implement encryption and decryption with a two-rail Rail Fence Cipher. The program removes whitespace, lists the zero-based position and ASCII value of each character, displays the rail arrangement, and shows how the rows produce or restore the message.</p>
       </article>
       <article class="report-note">
         <h2>Theory</h2>
-        <p>The Rail Fence Cipher is a transposition cipher. Plaintext characters are written in a zigzag pattern across a fixed number of rails, and the ciphertext is formed by reading each rail from left to right.</p>
-        <p>For two rails, characters at even positions (0, 2, 4, ...) are placed on Row 1, while characters at odd positions (1, 3, 5, ...) are placed on Row 2. The ciphertext is Row 1 followed by Row 2.</p>
+        <p>The Rail Fence Cipher is a transposition cipher: it changes the order of characters without changing the characters themselves. For two rails, characters at even positions (0, 2, 4, ...) go on Row 1 and characters at odd positions (1, 3, 5, ...) go on Row 2.</p>
+        <p><strong>Encryption:</strong> Ciphertext = Row 1 + Row 2. <strong>Decryption:</strong> Split the ciphertext into its two rows, then interleave their characters to recover the message.</p>
       </article>
     </section>
 
@@ -66,10 +66,15 @@
           <div class="result-block">
             <p class="result-label">Two-rail arrangement</p>
             <div class="rail-grid" id="rail-grid">
+              <span class="rail-label">Index</span><div class="rail-cells" id="rail-indexes"><span class="empty-state">Character positions will appear here.</span></div>
               <span class="rail-label">Row 1</span><div class="rail-cells"><span class="empty-state">The character arrangement will appear here.</span></div>
               <span class="rail-label">Row 2</span><div class="rail-cells"></div>
             </div>
-            <p class="notice">Even positions travel on Row 1; odd positions travel on Row 2.</p>
+            <p class="notice">Even positions are placed on Row 1; odd positions are placed on Row 2.</p>
+          </div>
+          <div class="result-block">
+            <p class="result-label" id="steps-label">Encryption steps</p>
+            <pre class="mono-output" id="steps-output">The row contents and operation will be shown here.</pre>
           </div>
           <div class="result-block">
             <p class="result-label" id="output-label">Output</p>
@@ -87,34 +92,48 @@
     const asciiRows = document.getElementById("ascii-rows");
     const cipherOutput = document.getElementById("output");
     const outputLabel = document.getElementById("output-label");
+    const stepsLabel = document.getElementById("steps-label");
+    const stepsOutput = document.getElementById("steps-output");
 
-    function renderRails(message) {
+    function renderRails(message, isDecrypt) {
       const top = [];
       const bottom = [];
+      const indexes = [];
+      const firstRailLength = Math.ceil(message.length / 2);
+      const firstRail = isDecrypt ? message.slice(0, firstRailLength) : "";
+      const secondRail = isDecrypt ? message.slice(firstRailLength) : "";
       for (let index = 0; index < message.length; index += 1) {
-        const character = escapeHtml(message.charAt(index));
+        indexes.push('<span class="rail-cell rail-index">' + index + "</span>");
         if (index % 2 === 0) {
-          top.push('<span class="rail-cell top">' + (character === " " ? "&nbsp;" : character) + "</span>");
+          const character = isDecrypt ? firstRail.charAt(index / 2) : message.charAt(index);
+          top.push('<span class="rail-cell top">' + escapeHtml(character) + "</span>");
           bottom.push('<span class="rail-cell empty"></span>');
         } else {
           top.push('<span class="rail-cell empty"></span>');
-          bottom.push('<span class="rail-cell bottom">' + (character === " " ? "&nbsp;" : character) + "</span>");
+          const character = isDecrypt ? secondRail.charAt(Math.floor(index / 2)) : message.charAt(index);
+          bottom.push('<span class="rail-cell bottom">' + escapeHtml(character) + "</span>");
         }
       }
       const fallback = '<span class="empty-state">No characters to arrange.</span>';
       railGrid.innerHTML =
+        '<span class="rail-label">Index</span><div class="rail-cells">' + (indexes.join("") || fallback) + "</div>" +
         '<span class="rail-label">Row 1</span><div class="rail-cells">' + (top.join("") || fallback) + "</div>" +
         '<span class="rail-label">Row 2</span><div class="rail-cells">' + (bottom.join("") || fallback) + "</div>";
     }
 
-    function encrypt(message) {
+    function splitIntoRails(message) {
       let firstRail = "";
       let secondRail = "";
       for (let index = 0; index < message.length; index += 1) {
         if (index % 2 === 0) firstRail += message.charAt(index);
         else secondRail += message.charAt(index);
       }
-      return firstRail + secondRail;
+      return { firstRail, secondRail };
+    }
+
+    function encrypt(message) {
+      const rails = splitIntoRails(message);
+      return rails.firstRail + rails.secondRail;
     }
 
     function decrypt(ciphertext) {
@@ -138,12 +157,42 @@
     function runCipher(event) {
       const isDecrypt = event.currentTarget.id === "decrypt";
       const input = messageInput.value.replace(/\s/g, "");
+      if (Array.from(input).some(function (character) { return character.charCodeAt(0) > 127; })) {
+        messageInput.setCustomValidity("Enter ASCII characters only.");
+        messageInput.reportValidity();
+        messageInput.setCustomValidity("");
+        messageInput.focus();
+        return;
+      }
+
       const result = isDecrypt ? decrypt(input) : encrypt(input);
       renderAscii(input);
       sanitizedOutput.textContent = input || "(empty)";
-      renderRails(isDecrypt ? result : input);
+      renderRails(input, isDecrypt);
       cipherOutput.textContent = result || "(empty)";
       outputLabel.textContent = isDecrypt ? "Decrypted output" : "Encrypted output";
+
+      const rails = isDecrypt
+        ? { firstRail: input.slice(0, Math.ceil(input.length / 2)), secondRail: input.slice(Math.ceil(input.length / 2)) }
+        : splitIntoRails(input);
+      stepsLabel.textContent = isDecrypt ? "Decryption steps" : "Encryption steps";
+      if (isDecrypt) {
+        const interleavedCharacters = [];
+        for (let index = 0; index < rails.firstRail.length; index += 1) {
+          interleavedCharacters.push(rails.firstRail.charAt(index));
+          if (index < rails.secondRail.length) interleavedCharacters.push(rails.secondRail.charAt(index));
+        }
+        stepsOutput.textContent =
+          "Row 1 (first half): " + (rails.firstRail || "(empty)") +
+          "\nRow 2 (second half): " + (rails.secondRail || "(empty)") +
+          "\nInterleave: " + (interleavedCharacters.join(" + ") || "(empty)") +
+          " = " + (result || "(empty)");
+      } else {
+        stepsOutput.textContent =
+          "Row 1 (even positions): " + (rails.firstRail || "(empty)") +
+          "\nRow 2 (odd positions): " + (rails.secondRail || "(empty)") +
+          "\nCiphertext = Row 1 + Row 2 = " + (result || "(empty)");
+      }
     }
 
     function renderAscii(message) {
@@ -151,7 +200,7 @@
       for (let index = 0; index < message.length; index += 1) {
         const character = message.charAt(index);
         rows.push(
-          "<tr><td>" + (index + 1) + "</td><td>" + escapeHtml(character) +
+          "<tr><td>" + index + "</td><td>" + escapeHtml(character) +
           "</td><td>" + message.charCodeAt(index) + "</td></tr>"
         );
       }
