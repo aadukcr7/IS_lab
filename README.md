@@ -5,7 +5,7 @@ A small collection of interactive information security lab reports built with HT
 ## Labs
 
 - **Lab 1: Bitwise Caesar Cipher** — encrypts and decrypts text by applying XOR to each character code with an integer key. Whitespace is removed before processing, and the report displays the character-code steps.
-- **Lab 2: Rail Fence Cipher** — demonstrates a two-rail transposition cipher, with a visual rail arrangement and encryption and decryption controls.
+- **Lab 2: Rail Fence Cipher** — removes whitespace, displays input character codes, and demonstrates two-rail transposition with a visual rail arrangement and encryption and decryption controls.
 
 ## View the reports
 
