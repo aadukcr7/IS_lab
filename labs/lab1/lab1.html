@@ -3,36 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7fb">
-  <title>Lab 1 · Bitwise Caesar Cipher</title>
+  <title>Lab 1: Bitwise Caesar Cipher</title>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="../../index.html" aria-label="Cryptography Lab Reports home">
-      <span class="brand-mark" aria-hidden="true">⌘</span>
-      <span>Crypto<span class="brand-accent">Lab</span></span>
-    </a>
-    <span class="header-note">LAB REPORT 01 / 02</span>
-  </header>
-
   <main class="page-shell lab-page">
     <a class="back-link" href="../../index.html"><span aria-hidden="true">←</span> Back to Home</a>
     <section class="lab-intro">
-      <p class="eyebrow">Lab 01 · Bitwise transform</p>
+      <p class="eyebrow">Laboratory Exercise 1</p>
       <h1>Bitwise Caesar Cipher</h1>
-      <p>Apply XOR to each character's ASCII code with an integer key. XOR is its own inverse, so the same key encrypts and decrypts.</p>
+      <p>This exercise demonstrates encryption and decryption using a bitwise XOR operation on character codes. The same integer key is used for both operations.</p>
     </section>
 
     <div class="workspace">
       <section class="panel" aria-labelledby="controls-title">
         <div class="panel-heading">
           <span class="step-badge">01</span>
-          <h2 id="controls-title">Cipher controls</h2>
+          <h2 id="controls-title">Input</h2>
         </div>
         <label class="field">
-          <span class="field-label">Message</span>
-          <input id="message" type="text" autocomplete="off" placeholder="Type a message">
+          <span class="field-label">Plaintext or ciphertext</span>
+          <input id="message" type="text" autocomplete="off" placeholder="Enter text">
           <span class="field-hint">Whitespace is removed before processing.</span>
         </label>
         <label class="field">
@@ -49,15 +40,15 @@
       <section class="panel" aria-labelledby="results-title" aria-live="polite">
         <div class="panel-heading">
           <span class="step-badge">02</span>
-          <h2 id="results-title">Step-by-step result</h2>
+          <h2 id="results-title">Results</h2>
         </div>
         <div class="results">
           <div class="result-block">
-            <p class="result-label">Sanitized input</p>
+            <p class="result-label">Processed input</p>
             <pre class="mono-output" id="sanitized">Your whitespace-free input will appear here.</pre>
           </div>
           <div class="result-block">
-            <p class="result-label">ASCII transformation</p>
+            <p class="result-label">Character code conversion</p>
             <div class="table-wrap">
               <table class="ascii-table">
                 <thead><tr><th>Char</th><th>Original</th><th>After XOR</th><th>Result</th></tr></thead>
@@ -66,7 +57,7 @@
             </div>
           </div>
           <div class="result-block">
-            <p class="result-label" id="output-label">Final output</p>
+            <p class="result-label" id="output-label">Output</p>
             <pre class="mono-output final-output" id="output">—</pre>
           </div>
         </div>
