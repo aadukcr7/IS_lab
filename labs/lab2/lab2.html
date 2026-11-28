@@ -12,13 +12,13 @@
     <section class="lab-intro">
       <p class="eyebrow">Laboratory Exercise 2</p>
       <h1>Rail Fence Cipher</h1>
-      <p>A two-rail transposition cipher is used to encrypt a plaintext message. The input is processed without whitespace, and the rail pattern and character codes are shown for reference.</p>
+      <p>A two-rail transposition cipher is used to encrypt a plaintext message. All characters, including whitespace, are retained as they are arranged across the rails.</p>
     </section>
 
     <section class="report-notes" aria-label="Lab report">
       <article class="report-note">
         <h2>Objective</h2>
-        <p>To implement encryption and decryption with a two-rail Rail Fence Cipher. The program removes whitespace, lists the zero-based position and ASCII value of each character, displays the rail arrangement, and shows how the rows produce or restore the message.</p>
+        <p>To implement encryption and decryption with a two-rail Rail Fence Cipher. The program retains whitespace, displays the character positions and rail arrangement, and shows how the rows produce or restore the message.</p>
       </article>
       <article class="report-note">
         <h2>Theory</h2>
@@ -36,7 +36,7 @@
         <label class="field">
           <span class="field-label">Plaintext or ciphertext</span>
           <input id="message" type="text" autocomplete="off" placeholder="Enter text">
-          <span class="field-hint">Whitespace is removed before processing.</span>
+          <span class="field-hint">Spaces and other characters are retained.</span>
         </label>
         <div class="button-row">
           <button class="button button-primary" id="encrypt" type="button">Encrypt</button>
@@ -51,17 +51,8 @@
         </div>
         <div class="results">
           <div class="result-block">
-            <p class="result-label">Processed input</p>
-            <pre class="mono-output" id="sanitized">The whitespace-free input will appear here.</pre>
-          </div>
-          <div class="result-block">
-            <p class="result-label">ASCII values</p>
-            <div class="table-wrap">
-              <table class="ascii-table">
-                <thead><tr><th>Position</th><th>Character</th><th>ASCII value</th></tr></thead>
-                <tbody id="ascii-rows"><tr><td colspan="3" class="empty-state">Run the cipher to display character values.</td></tr></tbody>
-              </table>
-            </div>
+            <p class="result-label">Input message</p>
+            <pre class="mono-output" id="input-display">The input message will appear here.</pre>
           </div>
           <div class="result-block">
             <p class="result-label">Two-rail arrangement</p>
@@ -88,8 +79,7 @@
   <script>
     const messageInput = document.getElementById("message");
     const railGrid = document.getElementById("rail-grid");
-    const sanitizedOutput = document.getElementById("sanitized");
-    const asciiRows = document.getElementById("ascii-rows");
+    const inputDisplay = document.getElementById("input-display");
     const cipherOutput = document.getElementById("output");
     const outputLabel = document.getElementById("output-label");
     const stepsLabel = document.getElementById("steps-label");
@@ -106,12 +96,12 @@
         indexes.push('<span class="rail-cell rail-index">' + index + "</span>");
         if (index % 2 === 0) {
           const character = isDecrypt ? firstRail.charAt(index / 2) : message.charAt(index);
-          top.push('<span class="rail-cell top">' + escapeHtml(character) + "</span>");
+          top.push(renderRailCell(character, "top"));
           bottom.push('<span class="rail-cell empty"></span>');
         } else {
           top.push('<span class="rail-cell empty"></span>');
           const character = isDecrypt ? secondRail.charAt(Math.floor(index / 2)) : message.charAt(index);
-          bottom.push('<span class="rail-cell bottom">' + escapeHtml(character) + "</span>");
+          bottom.push(renderRailCell(character, "bottom"));
         }
       }
       const fallback = '<span class="empty-state">No characters to arrange.</span>';
@@ -154,20 +144,17 @@
       });
     }
 
+    function renderRailCell(character, rowClass) {
+      const visibleCharacter = character === " " ? "&#x2420;" : character === "\t" ? "&#x21E5;" : escapeHtml(character);
+      const label = character === " " ? "space" : character === "\t" ? "tab" : character;
+      return '<span class="rail-cell ' + rowClass + '" title="' + escapeHtml(label) + '">' + visibleCharacter + "</span>";
+    }
+
     function runCipher(event) {
       const isDecrypt = event.currentTarget.id === "decrypt";
-      const input = messageInput.value.replace(/\s/g, "");
-      if (Array.from(input).some(function (character) { return character.charCodeAt(0) > 127; })) {
-        messageInput.setCustomValidity("Enter ASCII characters only.");
-        messageInput.reportValidity();
-        messageInput.setCustomValidity("");
-        messageInput.focus();
-        return;
-      }
-
+      const input = messageInput.value;
       const result = isDecrypt ? decrypt(input) : encrypt(input);
-      renderAscii(input);
-      sanitizedOutput.textContent = input || "(empty)";
+      inputDisplay.textContent = input || "(empty)";
       renderRails(input, isDecrypt);
       cipherOutput.textContent = result || "(empty)";
       outputLabel.textContent = isDecrypt ? "Decrypted output" : "Encrypted output";
@@ -193,20 +180,6 @@
           "\nRow 2 (odd positions): " + (rails.secondRail || "(empty)") +
           "\nCiphertext = Row 1 + Row 2 = " + (result || "(empty)");
       }
-    }
-
-    function renderAscii(message) {
-      const rows = [];
-      for (let index = 0; index < message.length; index += 1) {
-        const character = message.charAt(index);
-        rows.push(
-          "<tr><td>" + index + "</td><td>" + escapeHtml(character) +
-          "</td><td>" + message.charCodeAt(index) + "</td></tr>"
-        );
-      }
-      asciiRows.innerHTML = rows.length
-        ? rows.join("")
-        : '<tr><td colspan="3" class="empty-state">No characters to display.</td></tr>';
     }
 
     document.getElementById("encrypt").addEventListener("click", runCipher);
