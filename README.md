@@ -7,10 +7,4 @@ A small collection of interactive information security lab reports live at: http
 - **Lab 1: ASCII Caesar Cipher** — encrypts and decrypts ASCII text by shifting each character code with an integer key. Whitespace is removed before processing, and the report displays the character-code steps.
 - **Lab 2: Rail Fence Cipher** — retains whitespace and demonstrates two-rail transposition with a visual rail arrangement and encryption and decryption controls.
 
-## View the reports
 
-Open `index.html` in a browser and select a lab. No installation or build step is required.
-
-## GitHub Pages
-
-For GitHub Pages, choose **Deploy from a branch**, select the `main` branch, and set the folder to `/(root)`.
