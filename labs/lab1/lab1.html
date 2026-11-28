@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 1: Bitwise Caesar Cipher</title>
+  <title>Lab 1: ASCII Caesar Cipher</title>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
@@ -11,8 +11,21 @@
     <a class="back-link" href="../../index.html"><span aria-hidden="true">←</span> Back to Home</a>
     <section class="lab-intro">
       <p class="eyebrow">Laboratory Exercise 1</p>
-      <h1>Bitwise Caesar Cipher</h1>
-      <p>This exercise demonstrates encryption and decryption using a bitwise XOR operation on character codes. The same integer key is used for both operations.</p>
+      <h1>ASCII Caesar Cipher</h1>
+      <p>This exercise encrypts and decrypts text by shifting ASCII character values by a fixed integer key. Whitespace is removed before processing.</p>
+    </section>
+
+    <section class="report-notes" aria-label="Lab report">
+      <article class="report-note">
+        <h2>Objective</h2>
+        <p>To implement the Caesar Cipher using ASCII values. The program accepts plaintext, removes whitespace, converts each character to its ASCII value, applies a shift key, and displays the encryption or decryption steps.</p>
+      </article>
+      <article class="report-note">
+        <h2>Theory</h2>
+        <p>The Caesar Cipher is a substitution cipher in which each character is shifted by a fixed number of positions. This implementation operates on ASCII values and supports printable ASCII input.</p>
+        <p><strong>Encryption:</strong> Encrypted ASCII = (Original ASCII + Key) mod 128</p>
+        <p><strong>Decryption:</strong> Decrypted ASCII = (Encrypted ASCII - Key + 128) mod 128</p>
+      </article>
     </section>
 
     <div class="workspace">
@@ -28,8 +41,8 @@
         </label>
         <label class="field">
           <span class="field-label">Integer key</span>
-          <input id="key" type="number" step="1" value="3">
-          <span class="field-hint">Use the same key to reverse the operation.</span>
+          <input id="key" type="number" min="0" max="127" step="1" value="3">
+          <span class="field-hint">Enter a whole number from 0 to 127.</span>
         </label>
         <div class="button-row">
           <button class="button button-primary" id="encrypt" type="button">Encrypt</button>
@@ -48,10 +61,10 @@
             <pre class="mono-output" id="sanitized">Your whitespace-free input will appear here.</pre>
           </div>
           <div class="result-block">
-            <p class="result-label">Character code conversion</p>
+            <p class="result-label">ASCII shift steps</p>
             <div class="table-wrap">
               <table class="ascii-table">
-                <thead><tr><th>Char</th><th>Original</th><th>After XOR</th><th>Result</th></tr></thead>
+                <thead><tr><th>Input</th><th>Original ASCII</th><th>Shifted ASCII</th><th>Result</th></tr></thead>
                 <tbody id="ascii-rows"><tr><td colspan="4" class="empty-state">Run the cipher to see each character's values.</td></tr></tbody>
               </table>
             </div>
@@ -75,8 +88,8 @@
 
     function runCipher(mode) {
       const key = Number(keyInput.value);
-      if (keyInput.value.trim() === "" || !Number.isSafeInteger(key)) {
-        keyInput.setCustomValidity("Enter a whole-number key.");
+      if (keyInput.value.trim() === "" || !Number.isSafeInteger(key) || key < 0 || key > 127) {
+        keyInput.setCustomValidity("Enter a whole-number key from 0 to 127.");
         keyInput.reportValidity();
         keyInput.setCustomValidity("");
         keyInput.focus();
@@ -84,13 +97,23 @@
       }
 
       const sanitized = messageInput.value.replace(/\s/g, "");
+      if (Array.from(sanitized).some(function (character) { return character.charCodeAt(0) > 127; })) {
+        messageInput.setCustomValidity("Enter ASCII characters only.");
+        messageInput.reportValidity();
+        messageInput.setCustomValidity("");
+        messageInput.focus();
+        return;
+      }
+
       const outputChars = [];
       const rows = [];
       sanitizedOutput.textContent = sanitized || "(empty)";
       for (let index = 0; index < sanitized.length; index += 1) {
         const character = sanitized.charAt(index);
         const originalCode = sanitized.charCodeAt(index);
-        const transformedCode = originalCode ^ key;
+        const transformedCode = mode === "decrypt"
+          ? (originalCode - key + 128) % 128
+          : (originalCode + key) % 128;
         const transformedCharacter = String.fromCharCode(transformedCode);
         outputChars.push(transformedCharacter);
         rows.push(
